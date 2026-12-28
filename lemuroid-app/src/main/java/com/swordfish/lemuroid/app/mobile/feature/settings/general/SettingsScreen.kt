@@ -264,7 +264,7 @@ private fun GeneralSettings() {
             items = stringListResource(R.array.pref_key_shader_filter_display_names),
         )
         val context = LocalContext.current
-        LemuroidSettingsSwitch(
+        if (DarkMode.ownSwitch(context)) LemuroidSettingsSwitch(
             // Dark mode is held by DarkMode, not by a preference key.
             state =
                 object : SettingValueState<Boolean> {
