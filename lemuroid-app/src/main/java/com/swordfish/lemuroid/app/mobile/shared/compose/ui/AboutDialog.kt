@@ -32,6 +32,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
             AboutSection(stringResource(R.string.privacy_rights_title), stringResource(R.string.privacy_rights)),
             AboutSection(stringResource(R.string.privacy_basis_title), stringResource(R.string.privacy_basis)),
             AboutSection(null, stringResource(R.string.privacy_kept)),
+            AboutSection(null, stringResource(R.string.privacy_home)),
         )
     val termsHead = stringResource(R.string.about_terms_heading)
     val terms = stringResource(R.string.about_terms)
