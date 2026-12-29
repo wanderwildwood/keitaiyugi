@@ -122,6 +122,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        // The volume buttons set the sound the games play, also before one is open.
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
 
         GlobalScope.safeLaunch {
             reviewManager.initialize(applicationContext)
