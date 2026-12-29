@@ -24,23 +24,26 @@ fun AboutDialog(onDismiss: () -> Unit) {
     val builtOn = stringResource(R.string.about_built_on)
     val privacyHead = stringResource(R.string.about_privacy_heading)
     val privacy = stringResource(R.string.about_privacy)
+    val updated = AboutSection(null, stringResource(R.string.legal_updated))
     val privacyMore =
         listOf(
             AboutSection(stringResource(R.string.privacy_who_title), stringResource(R.string.privacy_who)),
             AboutSection(stringResource(R.string.privacy_contact_title), stringResource(R.string.privacy_contact)),
             AboutSection(stringResource(R.string.privacy_rights_title), stringResource(R.string.privacy_rights)),
+            AboutSection(stringResource(R.string.privacy_basis_title), stringResource(R.string.privacy_basis)),
+            AboutSection(null, stringResource(R.string.privacy_kept)),
         )
     val termsHead = stringResource(R.string.about_terms_heading)
     val terms = stringResource(R.string.about_terms)
     val title = stringResource(R.string.about_title, BuildConfig.VERSION_NAME)
     val data =
-        remember(what, help, builtOn, privacy, privacyMore, terms, title) {
+        remember(what, help, builtOn, privacy, privacyMore, updated, terms, title) {
             AboutData(
                 title = title,
                 sections =
                     listOf(AboutSection(null, what), AboutSection(null, builtOn)) + helpSections(help) +
-                        listOf(AboutSection(privacyHead, privacy)) + privacyMore +
-                        listOf(AboutSection(termsHead, terms)),
+                        listOf(AboutSection(privacyHead, privacy), updated) + privacyMore +
+                        listOf(AboutSection(termsHead, terms), updated),
                 sourceUrl = SOURCE_URL,
             )
         }

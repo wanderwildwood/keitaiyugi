@@ -1,6 +1,6 @@
 # Handheld Games — Privacy Policy
 
-Version 0.1.40. Last reviewed 17 November 2026.
+Version 0.1.40. Last updated 29 December 2026.
 
 ## The short version
 
@@ -83,6 +83,12 @@ Since Handheld Games keeps what it stores only on your phone, you can exercise m
 
 Handheld Games connects to libretro's cover-picture servers (thumbnails.libretro.com). They are separate from this app and from its developer, and what they receive is covered by their own privacy policies; ask them about what they hold.
 <!-- /shared-about privacy section -->
+
+<!-- shared-about legal section -->
+## How long data is kept
+
+What the app keeps on this phone stays until you delete it, clear the app's data in Android's settings or uninstall the app. Anything saved, shared or synced outside the app stays there until it is removed there. How long a service or a server keeps a request is set by whoever runs it.
+<!-- /shared-about legal section -->
 
 ## Changes
 
