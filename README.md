@@ -1,110 +1,47 @@
-# 携帯遊戯 keitaiyugi — Handheld Games
+<img src="screenshots/icon-512.png" width="96" alt="">
 
-Game Boy games on the [Mudita Kompakt](https://mudita.com/products/kompakt/), drawn for its
-E Ink screen rather than in spite of it.
+# Handheld Games
 
-*Keitai yūgi* is 携帯遊戯 — portable play. Which is what a Game Boy was, and what this phone
-can be on a quiet afternoon.
+Game Boy games, drawn in gray for an E Ink screen. For the [Mudita Kompakt](https://mudita.com/products/kompakt/) and other E Ink devices with Android 6 or later.
 
-| | |
-|---|---|
-| ![First start: choose a directory of Game Boy files](screenshots/1-setup.png) | ![The settings list](screenshots/2-settings.png) |
-| ![About: Privacy, Terms and Licenses](screenshots/4-about.png) | |
+| | | |
+|---|---|---|
+| ![Choosing a directory](screenshots/1-setup.png) | ![Settings](screenshots/2-settings.png) | ![About](screenshots/4-about.png) |
 
-No game is bundled in the app and no commercial game appears in this repository. The
-screenshots show the app before a directory of Game Boy files is chosen; freely licensed
-homebrew is at the [Homebrew Hub](https://hh.gbdev.io).
+## Features
 
-A fork of **[Lemuroid](https://github.com/Swordfish90/Lemuroid)** by Filippo Scognamiglio,
-cut down to one console and reskinned for a screen with two colors. Emulation is
-[Gambatte](https://docs.libretro.com/library/gambatte/) through
-[LibretroDroid](https://github.com/Swordfish90/LibretroDroid). None of the hard part is mine.
+- **Your games:** point it at a directory of Game Boy files.
+- **Sharp fit:** the picture fills the screen width, with controls below.
+- **Gray picture:** a true gray palette and blended frames to reduce ghosting.
+- **Game box:** share games, cheats and battery saves with a Batocera box at home.
+- **Cover art:** gray covers for your games.
+- **Dark mode:** a switch in Settings.
 
-## Why this screen at all
+Everything it does, in detail: [the guide](docs/GUIDE.md).
 
-The Kompakt's panel is 480 pixels wide. A Game Boy is 160. That is exactly **3x** — the
-picture fills the width with no resampling and no stretching, and leaves room underneath for
-the controls. The fit is a coincidence, but it is a good one.
+## Good to know
 
-What it asks for in return is patience with motion. A room in Zelda holds still while a
-sprite crosses it, so only a small rectangle of the screen changes and the panel only has to
-repaint that. Mario scrolls, and although that changes fewer pixels than you would think —
-about a tenth, since flat ground shifted sideways is still flat ground — those changes land
-everywhere, so the rectangle that must be repainted is nearly the whole screen. Measured on a synthetic
-Game Boy frame it is 0.9% against 93%, from the same sprite moving at the same speed. That
-measurement was made by a separate test harness, not by this app.
+- No games are included. Freely given homebrew is at the [Homebrew Hub](https://hh.gbdev.io).
+- Puzzle, turn-based and fixed-camera games play well. Scrolling games such as Mario do not.
 
-So: puzzle, turn-based and fixed-camera games play well. Zelda plays well, which is the
-surprising one. Mario does not.
+## Install
 
-## What is different from Lemuroid
-
-- **One console.** Twenty bundled cores become one, and four ABIs become one — the Kompakt is
-  arm64-v8a. Upstream's debug APK is 212 MB; the signed release here is about 8 MB.
-- **Gray, not green.** Upstream renders the Game Boy's own green LCD. This panel has no color
-  to show it in, so the tint arrives only as contrast lost between the four shades that are
-  the whole picture. The palette is a true gray ramp.
-- **Frames are blended.** Which sounds backwards on a screen that already smears, and is the
-  opposite of what reasoning suggested — but blending gives the panel a smaller change to
-  render between frames, so it has less to smear, and the ghosting is markedly better. Tried
-  on the hardware, not argued from first principles.
-- **Mudita's design system.** Every screen goes through [MMD](https://github.com/mudita/MMD),
-  so it looks like the apps the phone shipped with: flat and high contrast, light unless Dark
-  mode is on in Settings. Upstream's colors taken from the wallpaper are gone; they cost more
-  than they give here.
-- **Paged lists.** Scrolling on E Ink is limited by the panel, not the processor, so the only
-  thing that helps is producing fewer frames. The lists use MMD's, which page rather than
-  glide.
-- **Gray cover art.** Converted properly rather than left for the panel to do badly. From the
-  internet the app fetches only a game's cover picture, from libretro's public thumbnail server
-  (thumbnails.libretro.com, over https); the request carries the game's title and the console,
-  and nothing else.
-- **No system chooser.** There is one system; the tab opens the games.
-
-## Games
-
-**No games are included and none ever will be.** The app reads Game Boy files you provide:
-point it at a directory in Settings.
-
-**A game box.** If there is a [Batocera](https://batocera.org) box on your home network, give
-its address in Settings. The app copies its Game Boy and Game Boy Color games and their
-cheats, and keeps battery saves in step both ways: before a game opens, after it closes, and
-on Sync now. It uses the file share Batocera offers out of the box, so nothing is set up on the
-box. Cheats appear in the game menu. Save states are not shared, only in-game saves, and
-whatever a sync replaces is kept (on the box, under `saves-sync-backup`). The first sync
-remembers which box it found; a different machine at that address later is left alone, as if
-the box were away. If you replace the box, save its address in Settings again.
-
-If you have none, the [Homebrew Hub](https://hh.gbdev.io) is an archive of Game Boy games
-written in the last few years and given away by the people who wrote them. Plenty of it is
-puzzle and turn-based work that suits this screen better than most commercial releases do.
-
-## Where this is up to
-
-It plays, on a real Kompakt.
-Forked from Lemuroid at `53752bf2`.
-
-## Getting it, and keeping it
-
-Download <https://github.com/wanderwildwood/keitaiyugi/releases/latest/download/keitaiyugi.apk>
-and sideload it. That address always points at the newest release, and every release
-publishes a `.sha256` beside the APK if you would rather check than trust.
-
-For updates without doing this by hand, add this repository to
-[Obtainium](https://github.com/ImranR98/Obtainium):
-
-    https://github.com/wanderwildwood/keitaiyugi
-
-Questions, ideas, or just saying hello: the wander the dev Discord, <https://discord.gg/UMW8yJg7dQ>
+Download [keitaiyugi.apk](https://github.com/wanderwildwood/keitaiyugi/releases/latest/download/keitaiyugi.apk) and open it on the phone. For updates, use [InkWell](https://github.com/kongeskog/inkwell) or [Obtainium](https://github.com/ImranR98/Obtainium).
 
 ## Privacy
 
-Privacy: what the app stores and what it sends is set out in [PRIVACY.md](PRIVACY.md).
+No account, no ads and no tracking. Cover pictures are fetched from libretro's server using the game's title. A game box, if you set one, is reached over your own network. The full list is in the [privacy policy](PRIVACY.md).
 
-## License
+## Building
 
-GPL-3.0-only, © wander wildwood, inheriting Lemuroid's GPL-3.0. See [COPYING](COPYING).
+```
+./gradlew assembleRelease
+```
 
-Most of this app is other people's work. **[THIRD-PARTY.md](THIRD-PARTY.md)** names all
-of it, with licenses and sources — including the one license question worth knowing about
-before you redistribute: the Game Boy core is GPL-2.0 without an "or later" clause.
+Without a signing key of your own in `signing/`, the APK comes out unsigned.
+
+## Credits and license
+
+A fork of [Lemuroid](https://github.com/Swordfish90/Lemuroid) by Filippo Scognamiglio. Emulation is [Gambatte](https://docs.libretro.com/library/gambatte/) through [LibretroDroid](https://github.com/Swordfish90/LibretroDroid), with Mudita's [MMD](https://github.com/mudita/MMD). [THIRD-PARTY.md](THIRD-PARTY.md) names everything, with licenses and sources. Read it before you redistribute: the Game Boy core is GPL-2.0 without an "or later" clause.
+
+[GPL-3.0-only](COPYING), inheriting Lemuroid's GPL-3.0. Questions and ideas: [Discord](https://discord.gg/UMW8yJg7dQ).
