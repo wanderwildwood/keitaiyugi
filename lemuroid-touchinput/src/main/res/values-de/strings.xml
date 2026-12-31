@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="touch_customize_button_done">Fertig</string>
+    <string name="touch_customize_button_reset">Zurücksetzen</string>
+    <string name="touch_customize_info">Ziehe und kneife die Steuerung, um Position und Größe zu ändern</string>
+    <!-- The sliders in the dialog that adjusts the on-screen controls. Each is read aloud
+         for the icon beside its slider; there is no text on screen -->
+    <string name="touch_customize_scale">Skalierung</string>
+    <string name="touch_customize_horizontal_margin">Horizontaler Rand</string>
+    <string name="touch_customize_vertical_margin">Vertikaler Rand</string>
+    <string name="touch_customize_rotate">Drehen</string>
+</resources>

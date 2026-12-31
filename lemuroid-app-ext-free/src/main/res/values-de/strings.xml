@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_loading_download_core">Core wird heruntergeladen…</string>
+
+    <string name="installing_core_notification_title">Cores werden aktualisiert</string>
+    <string name="installing_core_notification_message">Dies kann bis zu ein paar Minuten dauern</string>
+
+    <string name="game_loader_error_load_core">Der Libretro-Core wurde nicht geladen. Stelle sicher, dass dein Gerät mit dem Internet verbunden ist, und versuche, deine Bibliothek neu zu scannen. Wenn das Problem besteht, wird dieser Core auf deinem Gerät möglicherweise nicht unterstützt.</string>
+</resources>
