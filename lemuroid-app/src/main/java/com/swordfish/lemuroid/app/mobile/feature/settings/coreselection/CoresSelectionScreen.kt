@@ -8,9 +8,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
 import com.mudita.mmd.components.text.TextMMD
-import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
+import com.swordfish.lemuroid.app.utils.android.settings.PlainSettingsGroup
 
 @Composable
 fun CoresSelectionScreen(
@@ -25,7 +25,7 @@ fun CoresSelectionScreen(
 
     LemuroidSettingsPage(modifier = modifier.fillMaxWidth()) {
         item {
-            LemuroidCardSettingsGroup {
+            PlainSettingsGroup {
                 cores.forEach { (system, core) ->
                     val state = rememberMemoryIntSettingState(system.systemCoreConfigs.indexOf(core))
 

@@ -20,9 +20,9 @@ import com.swordfish.lemuroid.app.shared.input.ShortcutBindingUpdater
 import com.swordfish.lemuroid.app.shared.input.lemuroiddevice.getLemuroidInputDevice
 import com.swordfish.lemuroid.app.shared.settings.GameShortcut
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidArmedSettingsLink
-import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
+import com.swordfish.lemuroid.app.utils.android.settings.PlainSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
 import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 
@@ -53,7 +53,7 @@ private fun DeviceBindingCategory(
     val context = LocalContext.current
     val customizableKeys = device.getLemuroidInputDevice().getCustomizableKeys()
 
-    LemuroidCardSettingsGroup(title = { TextMMD(text = device.name) }) {
+    PlainSettingsGroup(title = { TextMMD(text = device.name) }) {
         customizableKeys.forEach { retroKey ->
             val inputKey = bindings.keys[retroKey] ?: InputKey(KeyEvent.KEYCODE_UNKNOWN)
 
@@ -99,7 +99,7 @@ private fun DeviceShortcutBinding(
 
 @Composable
 private fun EnabledDeviceCategory(state: InputDevicesSettingsViewModel.State) {
-    LemuroidCardSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_gamepad_category_enabled)) }) {
+    PlainSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_gamepad_category_enabled)) }) {
         state.devices.forEach { device ->
             LemuroidSettingsSwitch(
                 state = booleanPreferenceState(key = device.key, default = device.enabledByDefault),
@@ -111,7 +111,7 @@ private fun EnabledDeviceCategory(state: InputDevicesSettingsViewModel.State) {
 
 @Composable
 private fun GeneralOptionsCategory(viewModel: InputDevicesSettingsViewModel) {
-    LemuroidCardSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_gamepad_category_general)) }) {
+    PlainSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_gamepad_category_general)) }) {
         LemuroidArmedSettingsLink(
             title = stringResource(R.string.settings_gamepad_title_reset_bindings),
             armedTitle = stringResource(R.string.settings_gamepad_title_reset_bindings_armed),

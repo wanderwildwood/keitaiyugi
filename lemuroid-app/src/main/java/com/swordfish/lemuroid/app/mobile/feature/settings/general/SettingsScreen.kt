@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -26,11 +27,11 @@ import com.swordfish.lemuroid.app.shared.FilesCreateDocument
 import com.swordfish.lemuroid.app.shared.FilesOpenDocument
 import com.swordfish.lemuroid.app.shared.box.BoxSyncRunner
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
-import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
+import com.swordfish.lemuroid.app.utils.android.settings.PlainSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.indexPreferenceState
 import com.swordfish.lemuroid.app.utils.android.stringListResource
@@ -62,35 +63,100 @@ fun SettingsScreen(
             .collectAsState(false)
             .value
 
+    val context = LocalContext.current
+    val directoryName = directoryNameOf(state.currentDirectory)
+    var boxAddress by remember { mutableStateOf(boxLink.address()) }
+    var editingBoxAddress by rememberSaveable { mutableStateOf(false) }
+    val boxStatus by boxSyncRunner.status.collectAsState()
+    val boxWorking = isBoxWorking(boxStatus)
+    val saves = rememberSavesActions()
+    val ownDarkSwitch = DarkMode.ownSwitch(context)
+
+    // One item to a row, so a page turns on a row; a group's heading goes with its first row.
     LemuroidSettingsPage(modifier = modifier) {
         item {
-            RomsSettings(
-                state = state,
-                onChangeFolder = { viewModel.changeLocalStorageFolder() },
-                indexingInProgress = indexingInProgress,
-                scanInProgress = scanInProgress,
-            )
+            PlainSettingsGroup(title = { TextMMD(text = stringResource(R.string.roms)) }) {
+                DirectoryRow(
+                    name = directoryName,
+                    indexingInProgress = indexingInProgress,
+                    onChangeFolder = { viewModel.changeLocalStorageFolder() },
+                )
+            }
         }
-        item { BoxSettings(link = boxLink, runner = boxSyncRunner) }
-        item { GeneralSettings() }
-        item { InputSettings(navController = navController) }
-        item { SavesSettings() }
+        item { RescanRow(scanInProgress = scanInProgress, indexingInProgress = indexingInProgress) }
         item {
-            MiscSettings(
-                indexingInProgress = indexingInProgress,
-                isSaveSyncSupported = state.isSaveSyncSupported,
-                navController = navController,
-            )
+            PlainSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_category_box)) }) {
+                BoxAddressRow(address = boxAddress, working = boxWorking, onEdit = { editingBoxAddress = true })
+            }
+        }
+        item {
+            BoxSyncRow(runner = boxSyncRunner, status = boxStatus, address = boxAddress, working = boxWorking)
+        }
+        item {
+            PlainSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_category_general)) }) {
+                AutosaveRow()
+            }
+        }
+        item { TurnWithPhoneRow() }
+        item { DisplayFilterRow() }
+        if (ownDarkSwitch) {
+            item { DarkModeRow() }
+        }
+        item {
+            PlainSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_category_input)) }) {
+                TouchFeedbackRow()
+            }
+        }
+        item { GamepadRow(navController = navController) }
+        item {
+            PlainSettingsGroup(title = { TextMMD(text = stringResource(R.string.settings_category_saves)) }) {
+                SaveBackupRow(saves)
+            }
+        }
+        item { RestoreSavesRow(saves) }
+        // No core chooser: there is one core for one system, so the screen could only
+        // ever show a single row with nothing to choose between. No BIOS screen either
+        // -- a Game Boy needs no BIOS file and gambatte asks for none, so it could only
+        // ever report that nothing is missing.
+        val miscTitle: @Composable () -> Unit = { TextMMD(text = stringResource(R.string.settings_category_misc)) }
+        if (state.isSaveSyncSupported) {
+            item { PlainSettingsGroup(title = miscTitle) { CloudSavesRow(navController = navController) } }
+        }
+        item {
+            PlainSettingsGroup(title = if (state.isSaveSyncSupported) null else miscTitle) {
+                AdvancedRow(navController = navController)
+            }
         }
     }
+
+    // Outside the list: the keyboard shortens the page, and a dialog held by a row would go
+    // with the row.
+    if (editingBoxAddress) {
+        BoxAddressDialog(
+            address = boxAddress,
+            onSave = {
+                boxLink.setAddress(it)
+                boxAddress = boxLink.address()
+                editingBoxAddress = false
+            },
+            onDismiss = { editingBoxAddress = false },
+        )
+    }
 }
+
+private class SavesActions(
+    val busy: Boolean,
+    val armed: Boolean,
+    val onSave: () -> Unit,
+    val onRestore: () -> Unit,
+)
 
 /**
  * The saves to and from a file the player picks. Restore is armed: the first press says what a
  * second will do. It stays armed until the next other touch, Back or leaving the screen.
  */
 @Composable
-private fun SavesSettings() {
+private fun rememberSavesActions(): SavesActions {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var armed by rememberArmedFlag()
@@ -131,207 +197,208 @@ private fun SavesSettings() {
                 Notice.say(message)
             }
         }
-    LemuroidCardSettingsGroup(
-        title = { TextMMD(text = stringResource(id = R.string.settings_category_saves)) },
-    ) {
-        LemuroidSettingsMenuLink(
-            title = { TextMMD(text = stringResource(id = R.string.settings_title_save_saves)) },
-            subtitle = { TextMMD(text = stringResource(id = R.string.settings_description_save_saves)) },
-            enabled = !busy,
-            onClick = {
-                runCatching { save.launch("handheld-games-saves-${java.time.LocalDate.now()}.zip") }
-            },
-        )
-        LemuroidSettingsMenuLink(
-            title = { TextMMD(text = stringResource(id = R.string.settings_title_restore_saves)) },
-            subtitle = {
-                TextMMD(
-                    text =
-                        stringResource(
-                            if (armed) {
-                                R.string.settings_restore_saves_armed
-                            } else {
-                                R.string.settings_description_restore_saves
-                            },
-                        ),
-                )
-            },
-            enabled = !busy,
-            onClick = {
-                if (!armed) {
-                    armed = true
-                } else {
-                    armed = false
-                    runCatching {
-                        restore.launch(
-                            arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed"),
-                        )
-                    }
+    return SavesActions(
+        busy = busy,
+        armed = armed,
+        onSave = {
+            runCatching { save.launch("handheld-games-saves-${java.time.LocalDate.now()}.zip") }
+        },
+        onRestore = {
+            if (!armed) {
+                armed = true
+            } else {
+                armed = false
+                runCatching {
+                    restore.launch(
+                        arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed"),
+                    )
                 }
-            },
-        )
-    }
+            }
+        },
+    )
 }
 
 @Composable
-private fun MiscSettings(
-    indexingInProgress: Boolean,
-    isSaveSyncSupported: Boolean,
-    navController: NavController,
-) {
-    LemuroidCardSettingsGroup(
-        title = { TextMMD(text = stringResource(id = R.string.settings_category_misc)) },
-    ) {
-        if (isSaveSyncSupported) {
-            LemuroidSettingsMenuLink(
-                title = { TextMMD(text = stringResource(id = R.string.settings_title_save_sync)) },
-                subtitle = {
-                    TextMMD(text = stringResource(id = R.string.settings_description_save_sync))
-                },
-                onClick = { navController.navigateToRoute(MainRoute.SETTINGS_SAVE_SYNC) },
+private fun SaveBackupRow(saves: SavesActions) {
+    LemuroidSettingsMenuLink(
+        title = { TextMMD(text = stringResource(id = R.string.settings_title_save_saves)) },
+        subtitle = { TextMMD(text = stringResource(id = R.string.settings_description_save_saves)) },
+        enabled = !saves.busy,
+        onClick = saves.onSave,
+    )
+}
+
+@Composable
+private fun RestoreSavesRow(saves: SavesActions) {
+    LemuroidSettingsMenuLink(
+        title = { TextMMD(text = stringResource(id = R.string.settings_title_restore_saves)) },
+        subtitle = {
+            TextMMD(
+                text =
+                    stringResource(
+                        if (saves.armed) {
+                            R.string.settings_restore_saves_armed
+                        } else {
+                            R.string.settings_description_restore_saves
+                        },
+                    ),
             )
+        },
+        enabled = !saves.busy,
+        onClick = saves.onRestore,
+    )
+}
+
+@Composable
+private fun CloudSavesRow(navController: NavController) {
+    LemuroidSettingsMenuLink(
+        title = { TextMMD(text = stringResource(id = R.string.settings_title_save_sync)) },
+        subtitle = { TextMMD(text = stringResource(id = R.string.settings_description_save_sync)) },
+        onClick = { navController.navigateToRoute(MainRoute.SETTINGS_SAVE_SYNC) },
+    )
+}
+
+@Composable
+private fun AdvancedRow(navController: NavController) {
+    LemuroidSettingsMenuLink(
+        title = { TextMMD(text = stringResource(id = R.string.settings_title_advanced_settings)) },
+        onClick = { navController.navigateToRoute(MainRoute.SETTINGS_ADVANCED) },
+    )
+}
+
+@Composable
+private fun TouchFeedbackRow() {
+    LemuroidSettingsList(
+        state =
+            indexPreferenceState(
+                R.string.pref_key_haptic_feedback_mode,
+                "press",
+                stringListResource(R.array.pref_key_haptic_feedback_mode_values),
+            ),
+        title = {
+            TextMMD(text = stringResource(id = R.string.settings_title_enable_touch_feedback))
+        },
+        items = stringListResource(R.array.pref_key_haptic_feedback_mode_display_names),
+    )
+}
+
+@Composable
+private fun GamepadRow(navController: NavController) {
+    LemuroidSettingsMenuLink(
+        title = { TextMMD(text = stringResource(id = R.string.settings_title_gamepad_settings)) },
+        subtitle = {
+            TextMMD(text = stringResource(id = R.string.settings_description_gamepad_settings))
+        },
+        onClick = { navController.navigateToRoute(MainRoute.SETTINGS_INPUT_DEVICES) },
+    )
+}
+
+@Composable
+private fun AutosaveRow() {
+    LemuroidSettingsSwitch(
+        state = booleanPreferenceState(R.string.pref_key_autosave, true),
+        title = { TextMMD(text = stringResource(id = R.string.settings_title_enable_autosave)) },
+        subtitle = { TextMMD(text = stringResource(id = R.string.settings_description_enable_autosave)) },
+    )
+}
+
+@Composable
+private fun TurnWithPhoneRow() {
+    LemuroidSettingsSwitch(
+        state = booleanPreferenceState(R.string.pref_key_turn_with_phone, true),
+        title = { TextMMD(text = stringResource(id = R.string.settings_title_turn_with_phone)) },
+    )
+}
+
+// Immersive mode is gone. It colours the letterbox from the game's own visuals,
+// which on four greys is a grey wash -- more ink held on the panel, more
+// ghosting, and nothing gained. HD mode and its quality slider are gone for the
+// same kind of reason: they are post-processing upscalers, and this app draws a
+// 160x144 picture at exactly 3x onto a screen with no colour. There is nothing
+// for them to improve and a cost to running them.
+@Composable
+private fun DisplayFilterRow() {
+    LemuroidSettingsList(
+        state =
+            indexPreferenceState(
+                R.string.pref_key_shader_filter,
+                "auto",
+                stringListResource(R.array.pref_key_shader_filter_values).toList(),
+            ),
+        title = { TextMMD(text = stringResource(id = R.string.display_filter)) },
+        items = stringListResource(R.array.pref_key_shader_filter_display_names),
+    )
+}
+
+@Composable
+private fun DarkModeRow() {
+    val context = LocalContext.current
+    LemuroidSettingsSwitch(
+        // Dark mode is held by DarkMode, not by a preference key.
+        state =
+            object : SettingValueState<Boolean> {
+                override var value: Boolean
+                    get() = DarkMode.on
+                    set(value) = DarkMode.set(context, value)
+
+                override fun reset() = DarkMode.set(context, false)
+            },
+        title = { TextMMD(text = stringResource(id = R.string.settings_dark)) },
+    )
+}
+
+@Composable
+private fun directoryNameOf(currentDirectory: String?): String {
+    val context = LocalContext.current
+    val emptyDirectory = stringResource(R.string.none)
+    val goneDirectory = stringResource(R.string.settings_directory_gone)
+    return remember(currentDirectory) {
+        val tree = runCatching { Uri.parse(currentDirectory) }.getOrNull()
+        when {
+            currentDirectory.isNullOrEmpty() || tree == null -> emptyDirectory
+            // A folder the phone can no longer read says so, by the name it had.
+            !ChosenFolder.isReadable(context, tree) ->
+                String.format(goneDirectory, ChosenFolder.nameFromTree(tree) ?: currentDirectory)
+            else ->
+                runCatching { DocumentFile.fromTreeUri(context, tree)?.name }.getOrNull() ?: emptyDirectory
         }
-        // No core chooser: there is one core for one system, so the screen could only
-        // ever show a single row with nothing to choose between. No BIOS screen either
-        // -- a Game Boy needs no BIOS file and gambatte asks for none, so it could only
-        // ever report that nothing is missing.
-        LemuroidSettingsMenuLink(
-            title = { TextMMD(text = stringResource(id = R.string.settings_title_advanced_settings)) },
-            subtitle = {
-                TextMMD(text = stringResource(id = R.string.settings_description_advanced_settings))
-            },
-            onClick = { navController.navigateToRoute(MainRoute.SETTINGS_ADVANCED) },
-        )
     }
 }
 
 @Composable
-private fun InputSettings(navController: NavController) {
-    LemuroidCardSettingsGroup(
-        title = { TextMMD(text = stringResource(id = R.string.settings_category_input)) },
-    ) {
-        LemuroidSettingsList(
-            state =
-                indexPreferenceState(
-                    R.string.pref_key_haptic_feedback_mode,
-                    "press",
-                    stringListResource(R.array.pref_key_haptic_feedback_mode_values),
-                ),
-            title = {
-                TextMMD(text = stringResource(id = R.string.settings_title_enable_touch_feedback))
-            },
-            items = stringListResource(R.array.pref_key_haptic_feedback_mode_display_names),
-        )
-        LemuroidSettingsMenuLink(
-            title = { TextMMD(text = stringResource(id = R.string.settings_title_gamepad_settings)) },
-            subtitle = {
-                TextMMD(text = stringResource(id = R.string.settings_description_gamepad_settings))
-            },
-            onClick = { navController.navigateToRoute(MainRoute.SETTINGS_INPUT_DEVICES) },
-        )
-    }
-}
-
-@Composable
-private fun GeneralSettings() {
-    LemuroidCardSettingsGroup(
-        title = { TextMMD(text = stringResource(id = R.string.settings_category_general)) },
-    ) {
-        LemuroidSettingsSwitch(
-            state = booleanPreferenceState(R.string.pref_key_autosave, true),
-            title = { TextMMD(text = stringResource(id = R.string.settings_title_enable_autosave)) },
-            subtitle = { TextMMD(text = stringResource(id = R.string.settings_description_enable_autosave)) },
-        )
-        LemuroidSettingsSwitch(
-            state = booleanPreferenceState(R.string.pref_key_turn_with_phone, true),
-            title = { TextMMD(text = stringResource(id = R.string.settings_title_turn_with_phone)) },
-            subtitle = { TextMMD(text = stringResource(id = R.string.settings_description_turn_with_phone)) },
-        )
-        // Immersive mode is gone. It colours the letterbox from the game's own visuals,
-        // which on four greys is a grey wash -- more ink held on the panel, more
-        // ghosting, and nothing gained. HD mode and its quality slider are gone for the
-        // same kind of reason: they are post-processing upscalers, and this app draws a
-        // 160x144 picture at exactly 3x onto a screen with no colour. There is nothing
-        // for them to improve and a cost to running them.
-        LemuroidSettingsList(
-            state =
-                indexPreferenceState(
-                    R.string.pref_key_shader_filter,
-                    "auto",
-                    stringListResource(R.array.pref_key_shader_filter_values).toList(),
-                ),
-            title = { TextMMD(text = stringResource(id = R.string.display_filter)) },
-            items = stringListResource(R.array.pref_key_shader_filter_display_names),
-        )
-        val context = LocalContext.current
-        if (DarkMode.ownSwitch(context)) LemuroidSettingsSwitch(
-            // Dark mode is held by DarkMode, not by a preference key.
-            state =
-                object : SettingValueState<Boolean> {
-                    override var value: Boolean
-                        get() = DarkMode.on
-                        set(value) = DarkMode.set(context, value)
-
-                    override fun reset() = DarkMode.set(context, false)
-                },
-            title = { TextMMD(text = stringResource(id = R.string.settings_dark)) },
-        )
-    }
-}
-
-@Composable
-private fun RomsSettings(
-    state: SettingsViewModel.State,
-    onChangeFolder: () -> Unit,
+private fun DirectoryRow(
+    name: String,
     indexingInProgress: Boolean,
+    onChangeFolder: () -> Unit,
+) {
+    LemuroidSettingsMenuLink(
+        title = { TextMMD(text = stringResource(id = R.string.directory)) },
+        subtitle = {
+            TextMMD(
+                text = if (indexingInProgress) stringResource(R.string.settings_directory_wait) else name,
+            )
+        },
+        onClick = onChangeFolder,
+        enabled = !indexingInProgress,
+    )
+}
+
+@Composable
+private fun RescanRow(
     scanInProgress: Boolean,
+    indexingInProgress: Boolean,
 ) {
     val context = LocalContext.current
-
-    val currentDirectory = state.currentDirectory
-    val emptyDirectory = stringResource(R.string.none)
-
-    val goneDirectory = stringResource(R.string.settings_directory_gone)
-    val currentDirectoryName =
-        remember(state.currentDirectory) {
-            val tree = runCatching { Uri.parse(currentDirectory) }.getOrNull()
-            when {
-                currentDirectory.isNullOrEmpty() || tree == null -> emptyDirectory
-                // A folder the phone can no longer read says so, by the name it had.
-                !ChosenFolder.isReadable(context, tree) ->
-                    String.format(goneDirectory, ChosenFolder.nameFromTree(tree) ?: currentDirectory)
-                else ->
-                    runCatching { DocumentFile.fromTreeUri(context, tree)?.name }.getOrNull() ?: emptyDirectory
-            }
-        }
-
-    LemuroidCardSettingsGroup(title = { TextMMD(text = stringResource(id = R.string.roms)) }) {
+    if (scanInProgress) {
         LemuroidSettingsMenuLink(
-            title = { TextMMD(text = stringResource(id = R.string.directory)) },
-            subtitle = {
-                TextMMD(
-                    text =
-                        if (indexingInProgress) {
-                            stringResource(R.string.settings_directory_wait)
-                        } else {
-                            currentDirectoryName
-                        },
-                )
-            },
-            onClick = { onChangeFolder() },
+            title = { TextMMD(text = stringResource(id = R.string.stop)) },
+            onClick = { LibraryIndexScheduler.cancelLibrarySync(context) },
+        )
+    } else {
+        LemuroidSettingsMenuLink(
+            title = { TextMMD(text = stringResource(id = R.string.rescan)) },
+            onClick = { LibraryIndexScheduler.scheduleLibrarySync(context) },
             enabled = !indexingInProgress,
         )
-        if (scanInProgress) {
-            LemuroidSettingsMenuLink(
-                title = { TextMMD(text = stringResource(id = R.string.stop)) },
-                onClick = { LibraryIndexScheduler.cancelLibrarySync(context) },
-            )
-        } else {
-            LemuroidSettingsMenuLink(
-                title = { TextMMD(text = stringResource(id = R.string.rescan)) },
-                onClick = { LibraryIndexScheduler.scheduleLibrarySync(context) },
-                enabled = !indexingInProgress,
-            )
-        }
     }
 }

@@ -1,6 +1,5 @@
 package com.swordfish.lemuroid.app.utils.android.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,10 +11,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,20 +30,21 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberArmedFlag
 import kotlin.math.roundToInt
 
 /**
- * A settings screen: each `item` is one group, and the list pages a whole group at a time
- * (PagedColumn) rather than scrolling freely.
+ * A settings screen: a plain list that pages on whole items (PagedColumn) rather than scrolling
+ * freely. The rows inside it are drawn plain (PlainSettings.kt).
  */
 @Composable
 fun LemuroidSettingsPage(
     modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
-    PagedColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        content = content,
-    )
+    CompositionLocalProvider(LocalPlainSettings provides true) {
+        PagedColumn(
+            modifier = modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp),
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -56,6 +56,19 @@ fun LemuroidSettingsSwitch(
     subtitle: @Composable (() -> Unit)? = null,
     onCheckedChange: (Boolean) -> Unit = {},
 ) {
+    if (LocalPlainSettings.current) {
+        PlainSettingsSwitch(
+            enabled = enabled,
+            checked = state.value,
+            title = title,
+            subtitle = subtitle,
+            onCheckedChange = {
+                state.value = it
+                onCheckedChange(it)
+            },
+        )
+        return
+    }
     SettingsSwitch(
         enabled = enabled,
         state = state.value,
@@ -79,6 +92,11 @@ fun LemuroidSettingsMenuLink(
     action: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    // Settings screens have no icons on their rows, so the plain row takes none.
+    if (LocalPlainSettings.current) {
+        PlainSettingsLink(enabled, title, subtitle, action, onClick)
+        return
+    }
     SettingsMenuLink(
         enabled = enabled,
         icon = icon,
@@ -104,29 +122,6 @@ fun LemuroidSettingsGroup(
                 SettingsGroupTitleSmall(title)
             }
             content()
-        }
-    }
-}
-
-@Composable
-fun LemuroidCardSettingsGroup(
-    modifier: Modifier = Modifier,
-    title: @Composable (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Surface {
-        Column(
-            modifier =
-                modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp),
-        ) {
-            OutlinedCard {
-                if (title != null) {
-                    SettingsGroupTitleSmall(title)
-                }
-                content()
-            }
         }
     }
 }

@@ -40,6 +40,7 @@ fun LemuroidSettingsListMultiSelect(
     subtitle: @Composable (() -> Unit)? = null,
     onItemsSelected: ((List<String>) -> Unit)? = null,
     action: @Composable (() -> Unit)? = null,
+    rowSubtitle: @Composable (() -> Unit)? = subtitle,
 ) {
     if (entryValues.size != entries.size) {
         throw IllegalArgumentException("entries and entryValues need to have the same size")
@@ -52,7 +53,7 @@ fun LemuroidSettingsListMultiSelect(
         enabled = enabled,
         icon = icon,
         title = title,
-        subtitle = subtitle,
+        subtitle = rowSubtitle,
         action = action,
         onClick = { showDialog = true },
     )

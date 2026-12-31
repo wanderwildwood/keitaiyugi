@@ -1,6 +1,6 @@
 # Handheld Games — Privacy Policy
 
-Version 0.1.40. Last updated 29 December 2026.
+Version 0.1.48. Last updated 29 December 2026.
 
 ## The short version
 

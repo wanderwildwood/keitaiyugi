@@ -10,10 +10,10 @@ import androidx.compose.ui.res.stringResource
 import com.mudita.mmd.components.text.TextMMD
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
-import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsListMultiSelect
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
+import com.swordfish.lemuroid.app.utils.android.settings.PlainSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
 import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.stringsSetPreferenceState
@@ -37,7 +37,7 @@ fun SaveSyncSettingsScreen(
 
     LemuroidSettingsPage(modifier = modifier.fillMaxSize()) {
         item {
-            LemuroidCardSettingsGroup {
+            PlainSettingsGroup {
                 LemuroidSettingsMenuLink(
                     title = {
                         TextMMD(
@@ -78,6 +78,7 @@ fun SaveSyncSettingsScreen(
                             text = stringResource(id = R.string.settings_save_sync_include_states_description),
                         )
                     },
+                    rowSubtitle = null,
                     entryValues = saveSyncState.coreNames,
                     entries = saveSyncState.coreVisibleNames,
                     enabled = saveSyncState.isConfigured && !isSyncInProgress,
