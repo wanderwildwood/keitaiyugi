@@ -17,7 +17,8 @@ object ChosenFolder {
         treeUri: Uri,
     ): Boolean =
         runCatching {
-            val root = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
+            val documentId = DocumentsContract.getTreeDocumentId(treeUri)
+            val root = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
             context.contentResolver.query(
                 root,
                 arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),

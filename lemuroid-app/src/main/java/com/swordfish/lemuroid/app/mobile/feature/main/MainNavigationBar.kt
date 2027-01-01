@@ -84,6 +84,10 @@ private fun TabName(name: String) {
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
-        onTextLayout = { if (it.hasVisualOverflow && size.value > floor.value) size = maxOf(size.value * 0.95f, floor.value).sp },
+        onTextLayout = {
+            if (it.hasVisualOverflow && size.value > floor.value) {
+                size = maxOf(size.value * 0.95f, floor.value).sp
+            }
+        },
     )
 }

@@ -258,7 +258,9 @@ class BoxSyncTest {
             Game(
                 id = 7,
                 fileName = "Tetris (World).gb",
-                fileUri = "content://com.android.externalstorage.documents/tree/primary%3AGames/document/primary%3ATetris%20(World).gb",
+                fileUri =
+                    "content://com.android.externalstorage.documents/tree/primary%3AGames/" +
+                        "document/primary%3ATetris%20(World).gb",
                 title = "Tetris",
                 systemId = "gb",
                 developer = null,

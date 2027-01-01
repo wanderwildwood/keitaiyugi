@@ -1,8 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.general
 
 import android.net.Uri
-import com.swordfish.lemuroid.app.shared.Notice
-import com.swordfish.lemuroid.lib.storage.local.ChosenFolder
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -10,13 +8,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.documentfile.provider.DocumentFile
 import androidx.navigation.NavController
+import com.alorma.compose.settings.storage.base.SettingValueState
 import com.mudita.mmd.components.text.TextMMD
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
@@ -25,6 +24,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.DarkMode
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberArmedFlag
 import com.swordfish.lemuroid.app.shared.FilesCreateDocument
 import com.swordfish.lemuroid.app.shared.FilesOpenDocument
+import com.swordfish.lemuroid.app.shared.Notice
 import com.swordfish.lemuroid.app.shared.box.BoxSyncRunner
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
@@ -35,9 +35,9 @@ import com.swordfish.lemuroid.app.utils.android.settings.PlainSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.indexPreferenceState
 import com.swordfish.lemuroid.app.utils.android.stringListResource
-import com.alorma.compose.settings.storage.base.SettingValueState
 import com.swordfish.lemuroid.lib.box.BoxLink
 import com.swordfish.lemuroid.lib.saves.SavesBackup
+import com.swordfish.lemuroid.lib.storage.local.ChosenFolder
 import kotlinx.coroutines.launch
 
 @Composable

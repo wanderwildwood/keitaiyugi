@@ -148,13 +148,20 @@ class SmbBoxShare private constructor(
         const val MAX_READ = 8L shl 20
         const val MAX_DOWNLOAD = 128L shl 20
 
-        fun readCapped(input: java.io.InputStream, max: Long): ByteArray {
+        fun readCapped(
+            input: java.io.InputStream,
+            max: Long,
+        ): ByteArray {
             val out = java.io.ByteArrayOutputStream()
             copyCapped(input, out, max)
             return out.toByteArray()
         }
 
-        fun copyCapped(input: java.io.InputStream, output: java.io.OutputStream, max: Long) {
+        fun copyCapped(
+            input: java.io.InputStream,
+            output: java.io.OutputStream,
+            max: Long,
+        ) {
             val buffer = ByteArray(1 shl 16)
             var total = 0L
             while (true) {

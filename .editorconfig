@@ -48,10 +48,10 @@ ktlint_standard = disabled
 ktlint_standard = disabled
 
 # The shared house components (list, dialog margins, About and licences pages, house button and type,
-# armed rows, dotted rule, link opener, file picker, turning with the phone) and their tests are one
+# armed rows, dark mode, dotted rule, link opener, file picker, turning with the phone) and their tests are one
 # source copied unchanged into every app of the family (/opt/projects/shared-*), so a style rule here
 # must not reformat them and fork the copy. ktlint skips these files; everything else is checked.
-[lemuroid-app/src/**/{shared/compose/ui/{AboutDialog,Armed,ArmedTest,DottedRule,EInkDialog,HouseAbout,HouseAboutTest,HouseButton,HouseButtonTest,HouseType,HouseTypeTest,Icons,LicencesData,LicencesJson,LicencesJsonTest,LicencesLogic,LicencesLogicTest,LicencesScreen,LicencesTest,LinkOpener,LinkOpenerTest,PagedColumn,PagedColumnTest},shared/FilesPicker,shared/FilesPickerTest,shared/TurnWithPhone,shared/TurnWithPhoneTest}.kt]
+[lemuroid-app/src/**/{shared/compose/ui/{AboutDialog,Armed,ArmedTest,DarkMode,DarkModeTest,DottedRule,EInkDialog,HouseAbout,HouseAboutTest,HouseButton,HouseButtonTest,HouseType,HouseTypeTest,Icons,LicencesData,LicencesJson,LicencesJsonTest,LicencesLogic,LicencesLogicTest,LicencesScreen,LicencesTest,LinkOpener,LinkOpenerTest,PagedColumn,PagedColumnTest},shared/FilesPicker,shared/FilesPickerTest,shared/TurnWithPhone,shared/TurnWithPhoneTest}.kt]
 ktlint_standard = disabled
 max_line_length = off
 
